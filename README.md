@@ -6,6 +6,8 @@
 
 Entry for the [Best AI Shorts Formula bounty](https://make.fun/bounty/u-jackxyz72-best-ai-shorts-formula-lock-hook-caption-8be1c703): a compact, repeatable formula for AI Shorts — the hook template for the first two seconds, the caption system, and the retention beats that hold a viewer from the first second to the last.
 
+Prize: $2 (1st $1 / 2nd $0.60 / 3rd $0.40). Blind rounds: R1 8 Dec 16:59 WIB, R2 9 Dec 00:54 WIB, final 9 Dec 08:50 WIB.
+
 ## The formula
 
 > HOOK 0-2s: freeze frame: alarm 06:00 over wallet +$47; on-screen+voice: 'My AI made $47 while I slept.' Loop: 'One trade nearly killed it.' CAPTIONS: word-by-word Anton bold white bottom-centre; numbers green, verbs yellow — eyes chase money. RETENTION: 3-10 agent log 02:00/03:30/05:00, 1 line each; 11-20 the failure; 21-27 balance; 28-30 payoff: 'Tomorrow: can it survive a red day?' Re-hook every 8s with a fresh number. TOOLS: GPT-4o script; ElevenLabs Adam 0.7; CapCut captions bold 48pt; Descript cut <0.2s gaps. SERIES: same hook, captions, 8s re-hook; only balance + question change.
