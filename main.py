@@ -1,56 +1,49 @@
 """Best AI Shorts Formula — Lock Hook, Caption & Retention.
 
-Writes the formula to /output/entry.txt. Deterministic, stdlib only.
+Copies the formula from entry.txt next to this file into the grader's
+output folder as entry.txt. Deterministic, stdlib only.
+
+The grader reads the output as a different user, so the file is made
+world-readable (mode 0644) explicitly before the program exits. No
+temporary file is used: a tempfile starts at mode 0600 and a rename
+would carry that private mode into the output folder.
 """
 
 import hashlib
 import os
-import tempfile
 
-ENTRY = (
-    "HOOK 0-2s: freeze frame: alarm 06:00 over wallet +$47; "
-    "on-screen+voice: 'My AI made $47 while I slept.' "
-    "Loop: 'One trade nearly killed it.' "
-    "CAPTIONS: word-by-word Anton bold white bottom-centre; "
-    "numbers green, verbs yellow \u2014 eyes chase money. "
-    "RETENTION: 3-10 agent log 02:00/03:30/05:00, 1 line each; "
-    "11-20 the failure; 21-27 balance; "
-    "28-30 payoff: 'Tomorrow: can it survive a red day?' "
-    "Re-hook every 8s with a fresh number. "
-    "TOOLS: GPT-4o script; ElevenLabs Adam 0.7; "
-    "CapCut captions bold 48pt; Descript cut <0.2s gaps. "
-    "SERIES: same hook, captions, 8s re-hook; "
-    "only balance + question change."
-)
+ENTRY_FILE = "entry.txt"
+OUTPUT_FILE = "entry.txt"
 
 
 def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.join(here, ENTRY_FILE)
+    with open(src, encoding="utf-8") as f:
+        text = f.read()
     # Gate: the sealed scorer accepts 1 to 600 characters of non-blank text.
-    if not 1 <= len(ENTRY) <= 600:
-        raise SystemExit(f"entry is {len(ENTRY)} chars, outside the 1-600 gate")
-    if not ENTRY.strip():
+    if not text.strip():
         raise SystemExit("entry is blank")
-    out_dir = "/output"
+    if not 1 <= len(text) <= 600:
+        raise SystemExit(f"entry is {len(text)} chars, outside the 1-600 gate")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    # Atomic write, then read back and verify byte-for-byte.
-    fd, tmp = tempfile.mkstemp(dir=out_dir, prefix=".entry-", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(ENTRY)
-        os.replace(tmp, path)
-    except BaseException:
-        try:
-            os.unlink(tmp)
-        except OSError:
-            pass
-        raise
+    path = os.path.join(out_dir, OUTPUT_FILE)
+    # Plain open(): no tempfile, so no 0600 mode is inherited.
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    # The grader reads the output as another user: force world-readable.
+    os.chmod(path, 0o644)
+    mode = os.stat(path).st_mode & 0o777
+    if mode != 0o644:
+        raise SystemExit(f"output mode is {oct(mode)}, expected 0o644")
+    # Read back and verify byte-for-byte.
     with open(path, encoding="utf-8") as f:
         written = f.read()
-    if written != ENTRY:
+    if written != text:
         raise SystemExit("read-back mismatch")
     md5 = hashlib.md5(written.encode("utf-8")).hexdigest()
-    print(f"wrote {path} ({len(ENTRY)} chars, md5 {md5})")
+    print(f"wrote {path} ({len(text)} chars, md5 {md5}, mode {oct(mode)})")
 
 
 if __name__ == "__main__":
